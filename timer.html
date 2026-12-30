@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus Timer — Stilldesk</title>
+    <meta
+      name="description"
+      content="Distraction-free Pomodoro focus desk with smooth ring motion, custom intervals, task sheet, synthesized desk soundscapes, and local study log."
+    />
+    <meta property="og:title" content="Focus Timer — Stilldesk" />
+    <meta
+      property="og:description"
+      content="Distraction-free Pomodoro focus desk credited equally to CMR School, Kundapally and Powered by Oroindia.com."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="timer">
+    <a class="skip-link" href="#main-content">Skip to timer</a>
+
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand-mark" href="index.html">Stilldesk</a>
+
+        <button
+          type="button"
+          class="nav-toggle"
+          id="navToggle"
+          aria-expanded="false"
+          aria-controls="siteNav"
+          aria-label="Toggle navigation menu"
+        >
+          Menu
+        </button>
+
+        <nav class="site-nav" id="siteNav" aria-label="Primary">
+          <a class="nav-link" href="index.html">Overview</a>
+          <a class="nav-link" href="timer.html" aria-current="page">Focus Timer</a>
+          <a class="nav-link" href="science.html">Science</a>
+          <a class="nav-link" href="about.html">About</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="btn btn--primary" href="#timerStage">Focus Desk</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- Workspace Toolbar (Presets + Quiet Desk Utilities) -->
+      <section class="timer-toolbar" aria-label="Timer presets and desk preferences">
+        <div class="container timer-toolbar__inner">
+          <div class="segmented" role="group" aria-label="Study presets">
+            <button type="button" class="segmented__btn is-active" data-preset="classic">
+              Classic 25 / 5
+            </button>
+            <button type="button" class="segmented__btn" data-preset="deep">
+              Deep 45 / 10
+            </button>
+            <button type="button" class="segmented__btn" data-preset="sprint">
+              Sprint 50 / 10
+            </button>
+            <button type="button" class="segmented__btn" data-preset="custom">
+              Custom
+            </button>
+          </div>
+
+          <div class="toolbar-utils">
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              id="chimeToggle"
+              aria-pressed="true"
+            >
+              Chime: On
+            </button>
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm"
+              id="zenToggle"
+              aria-pressed="false"
+            >
+              Zen View
+            </button>
+            <button type="button" class="btn btn--secondary btn--sm" data-theme-toggle>
+              Evening Mode
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible Custom Duration Drawer -->
+      <section class="custom-drawer" id="customDrawer" hidden aria-label="Custom durations">
+        <div class="container">
+          <div class="custom-grid">
+            <div class="slider-field">
+              <div class="slider-field__top">
+                <label class="slider-field__label" for="customFocus">Focus</label>
+                <span class="slider-field__val tabular" id="customFocusVal">25 min</span>
+              </div>
+              <input type="range" id="customFocus" min="5" max="90" step="1" value="25" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-field__top">
+                <label class="slider-field__label" for="customShort">Short break</label>
+                <span class="slider-field__val tabular" id="customShortVal">5 min</span>
+              </div>
+              <input type="range" id="customShort" min="1" max="30" step="1" value="5" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-field__top">
+                <label class="slider-field__label" for="customLong">Long break</label>
+                <span class="slider-field__val tabular" id="customLongVal">15 min</span>
+              </div>
+              <input type="range" id="customLong" min="5" max="45" step="1" value="15" />
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-field__top">
+                <label class="slider-field__label" for="customRounds">Set length</label>
+                <span class="slider-field__val tabular" id="customRoundsVal">4 rounds</span>
+              </div>
+              <input type="range" id="customRounds" min="2" max="6" step="1" value="4" />
+            </div>
+
+            <button type="button" class="btn btn--primary" id="applyCustomBtn">
+              Apply
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Two-Zone Minimal Focus Workbench -->
+      <section class="workbench" id="timerStage">
+        <div class="container workbench__grid">
+          <!-- Left Zone: Working Pomodoro Ring Stage -->
+          <div class="timer-stage">
+            <div class="mode-switch" role="tablist" aria-label="Timer phase">
+              <button
+                type="button"
+                class="mode-btn is-active"
+                role="tab"
+                aria-selected="true"
+                data-mode="focus"
+              >
+                Focus
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                role="tab"
+                aria-selected="false"
+                data-mode="short"
+              >
+                Short Break
+              </button>
+              <button
+                type="button"
+                class="mode-btn"
+                role="tab"
+                aria-selected="false"
+                data-mode="long"
+              >
+                Long Break
+              </button>
+            </div>
+
+            <div class="timer-ring-box">
+              <svg
+                class="ring-svg"
+                viewBox="0 0 360 360"
+                role="img"
+                aria-label="Pomodoro countdown progress ring"
+              >
+                <circle class="ring-outer-frame" cx="180" cy="180" r="170"></circle>
+                <circle
+                  id="timerBreathRing"
+                  cx="180"
+                  cy="180"
+                  r="158"
+                  fill="none"
+                  stroke="var(--mode-accent)"
+                  stroke-width="1"
+                  opacity="0.18"
+                ></circle>
+                <g id="timerTicks" aria-hidden="true"></g>
+                <circle class="ring-track" cx="180" cy="180" r="138"></circle>
+                <circle
+                  id="timerProgress"
+                  class="ring-progress"
+                  cx="180"
+                  cy="180"
+                  r="138"
+                  transform="rotate(-90 180 180)"
+                ></circle>
+                <circle
+                  id="timerBead"
+                  class="ring-bead"
+                  cx="180"
+                  cy="42"
+                  r="7.5"
+                ></circle>
+              </svg>
+
+              <div class="timer-center" aria-live="polite" aria-atomic="true">
+                <span class="timer-state-text" id="timerStateText">Ready to focus</span>
+                <span class="timer-display tabular" id="timerDisplay">25:00</span>
+                <span class="timer-active-task" id="timerActiveTask">
+                  No task pinned yet
+                </span>
+                <span class="timer-eta tabular" id="timerEta">
+                  Ends 25 min after start
+                </span>
+              </div>
+            </div>
+
+            <div class="timer-controls">
+              <button type="button" class="btn btn--primary btn--lg" id="startPauseBtn">
+                Start
+              </button>
+              <button type="button" class="btn btn--secondary btn--lg" id="resetBtn">
+                Reset
+              </button>
+              <button
+                type="button"
+                class="btn btn--secondary btn--lg"
+                id="skipBtn"
+                aria-label="Skip to next phase"
+              >
+                Next Phase &rarr;
+              </button>
+              <button
+                type="button"
+                class="btn btn--quiet"
+                id="addMinuteBtn"
+                aria-label="Add one minute"
+              >
+                +1 min
+              </button>
+            </div>
+
+            <div class="inline-notice" id="phaseNotice" hidden role="status">
+              <span id="phaseNoticeText"></span>
+              <button type="button" class="btn btn--quiet btn--sm" id="dismissNoticeBtn">
+                Dismiss
+              </button>
+            </div>
+
+            <div class="round-ledger">
+              <div class="meta-line">
+                <strong id="roundSummary" class="tabular">Round 1 of 4</strong>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span id="setHint">Long break after 4 focus blocks</span>
+              </div>
+              <div class="round-bars" id="roundBars" aria-label="Round progress"></div>
+            </div>
+
+            <p class="shortcut-hint">
+              Shortcuts: <kbd>Space</kbd> Start/Pause · <kbd>R</kbd> Reset · <kbd>S</kbd> Next
+              phase · <kbd>M</kbd> Chime · <kbd>Z</kbd> Zen view
+            </p>
+          </div>
+
+          <!-- Right Zone: Task Sheet, Ambient Soundscape, Today's Log -->
+          <aside class="notebook-pane" aria-label="Session notebook">
+            <!-- Active Task Sheet -->
+            <section class="desk-panel">
+              <div class="desk-panel__header">
+                <h2 class="desk-panel__title">Session tasks</h2>
+                <span class="desk-panel__meta tabular" id="taskRemainingCount">0 open</span>
+              </div>
+
+              <form class="task-form" id="taskForm">
+                <label class="sr-only" for="taskInput">Task name</label>
+                <input
+                  type="text"
+                  id="taskInput"
+                  class="input-field"
+                  placeholder="Write a single study target..."
+                  maxlength="80"
+                  required
+                />
+                <label class="sr-only" for="taskEstimate">Estimated rounds</label>
+                <input
+                  type="number"
+                  id="taskEstimate"
+                  class="input-field tabular"
+                  min="1"
+                  max="12"
+                  value="1"
+                  title="Estimated focus rounds"
+                />
+                <button type="submit" class="btn btn--secondary">Add</button>
+              </form>
+
+              <ul class="task-list" id="taskList"></ul>
+              <p class="empty-note" id="taskEmptyNote">
+                Click any task to pin it inside the Pomodoro ring.
+              </p>
+            </section>
+
+            <!-- Subtle Ambient Soundscape Synthesizer -->
+            <section class="desk-panel">
+              <div class="desk-panel__header">
+                <h2 class="desk-panel__title">Desk soundscape</h2>
+                <button type="button" class="btn btn--quiet btn--sm" id="testChimeBtn">
+                  Test Chime
+                </button>
+              </div>
+
+              <div class="sound-options" role="group" aria-label="Ambient sound options">
+                <button type="button" class="sound-btn is-active" data-sound="off">
+                  Silent
+                </button>
+                <button type="button" class="sound-btn" data-sound="rain">
+                  Soft Rain
+                </button>
+                <button type="button" class="sound-btn" data-sound="hum">
+                  Warm Hum
+                </button>
+                <button type="button" class="sound-btn" data-sound="hush">
+                  Library Hush
+                </button>
+              </div>
+
+              <div class="volume-row">
+                <label for="soundVolume">Level</label>
+                <input type="range" id="soundVolume" min="0" max="100" value="35" />
+                <span class="tabular" id="soundVolumeVal">35%</span>
+              </div>
+            </section>
+
+            <!-- Today's Study Log -->
+            <section class="desk-panel">
+              <div class="desk-panel__header">
+                <h2 class="desk-panel__title">Today's log</h2>
+                <button type="button" class="btn btn--quiet btn--sm" id="clearLogBtn">
+                  Clear
+                </button>
+              </div>
+
+              <div class="tally-row">
+                <div class="tally-cell">
+                  <span class="tally-cell__value tabular" id="statBlocks">0</span>
+                  <span class="tally-cell__label">Blocks</span>
+                </div>
+                <div class="tally-cell">
+                  <span class="tally-cell__value tabular" id="statMinutes">0</span>
+                  <span class="tally-cell__label">Minutes</span>
+                </div>
+                <div class="tally-cell">
+                  <span class="tally-cell__value tabular" id="statStreak">0d</span>
+                  <span class="tally-cell__label">Streak</span>
+                </div>
+              </div>
+
+              <div class="inline-notice" id="clearLogConfirm" hidden>
+                <span>Clear today's session history?</span>
+                <span>
+                  <button type="button" class="btn btn--danger btn--sm" id="confirmClearLog">
+                    Yes, clear
+                  </button>
+                  <button type="button" class="btn btn--quiet btn--sm" id="cancelClearLog">
+                    Cancel
+                  </button>
+                </span>
+              </div>
+
+              <ul class="log-list" id="logList"></ul>
+              <p class="empty-note" id="logEmptyNote">
+                Finished focus blocks appear here automatically and stay saved in your browser.
+              </p>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-credit-band" aria-label="Equal project credit">
+          <span class="footer-credit-band__entity">CMR School, Kundapally</span>
+          <span class="footer-credit-band__rule" aria-hidden="true"></span>
+          <a
+            class="footer-credit-band__entity"
+            href="https://oroindia.com"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Powered by Oroindia.com
+          </a>
+        </div>
+
+        <div class="footer-bottom">
+          <span>Stilldesk · Minimal Focus &amp; Study Timer</span>
+          <nav class="footer-links" aria-label="Footer navigation">
+            <a href="index.html">Overview</a>
+            <a href="timer.html">Focus Timer</a>
+            <a href="science.html">Science</a>
+            <a href="about.html">About</a>
+            <button type="button" class="btn btn--quiet btn--sm" data-theme-toggle>
+              Evening Mode
+            </button>
+          </nav>
+        </div>
+      </div>
+    </footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "name": "Stilldesk — Mental Focus & Study Timer",
+  "description": "A minimal multi-page static focus desk and Pomodoro study timer crafted equally for CMR School, Kundapally and Powered by Oroindia.com.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
